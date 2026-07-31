@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TigDesign — Admin Control Center</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-card: #16161f;
+      --bg-card-hover: #1c1c28;
+      --bg-elevated: #1e1e2a;
+      --border: #2a2a3d;
+      --border-active: #6c5ce7;
+      --text-primary: #f0f0f5;
+      --text-secondary: #8888a0;
+      --text-muted: #5a5a72;
+      --accent: #6c5ce7;
+      --accent-glow: rgba(108,92,231,0.15);
+      --accent-hover: #7c6ef7;
+      --success: #00d68f;
+      --success-bg: rgba(0,214,143,0.1);
+      --warning: #ffb347;
+      --warning-bg: rgba(255,179,71,0.1);
+      --danger: #ff6b6b;
+      --danger-bg: rgba(255,107,107,0.1);
+      --blue: #4da6ff;
+      --blue-bg: rgba(77,166,255,0.1);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --transition: 0.2s ease;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    /* Layout */
+    .admin-shell { display: flex; min-height: 100vh; }
+    
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 100;
+    }
+
+    .sidebar-brand {
+      padding: 24px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-brand h1 {
+      font-size: 18px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .sidebar-brand .dev-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--success);
+      background: var(--success-bg);
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-brand .dev-badge::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .sidebar-nav { flex: 1; padding: 12px 8px; overflow-y: auto; }
+
+    .nav-section {
+      margin-bottom: 8px;
+    }
+
+    .nav-section-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      padding: 8px 12px 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border-color: rgba(108,92,231,0.2);
+      font-weight: 600;
+    }
+
+    .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    .nav-item .badge {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+
+    /* Main content */
+    .main-content {
+      flex: 1;
+      margin-left: 260px;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 32px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-primary);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar-left h2 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .topbar-left p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .topbar-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .topbar-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: white;
+      border: 2px solid var(--border);
+    }
+
+    .content-area {
+      padding: 28px 32px;
+    }
+
+    /* Tab panels */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Metric Cards */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+    }
+
+    .metric-card.accent::before { background: linear-gradient(90deg, var(--accent), #a78bfa); }
+    .metric-card.success::before { background: linear-gradient(90deg, var(--success), #4dff9f); }
+    .metric-card.warning::before { background: linear-gradient(90deg, var(--warning), #ffd347); }
+    .metric-card.blue::before { background: linear-gradient(90deg, var(--blue), #7dc4ff); }
+    .metric-card.danger::before { background: linear-gradient(90deg, var(--danger), #ff9b9b); }
+
+    .metric-card:hover {
+      border-color: rgba(108,92,231,0.3);
+      transform: translateY(-2px);
+    }
+
+    .metric-card .label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .metric-card .value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.1;
+    }
+
+    .metric-card .sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    .data-table-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .data-table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table-header h3 {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 12px 20px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table td {
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(42,42,61,0.5);
+      color: var(--text-secondary);
+    }
+
+    .data-table tbody tr {
+      transition: background var(--transition);
+    }
+
+    .data-table tbody tr:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .data-table tbody tr:last-child td { border-bottom: none; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge.accent { background: var(--accent-glow); color: var(--accent); }
+    .badge.success { background: var(--success-bg); color: var(--success); }
+    .badge.warning { background: var(--warning-bg); color: var(--warning); }
+    .badge.danger { background: var(--danger-bg); color: var(--danger); }
+    .badge.blue { background: var(--blue-bg); color: var(--blue); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-outline {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: rgba(255,107,107,0.2);
+    }
+
+    .btn-success {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: rgba(0,214,143,0.2);
+    }
+
+    /* Select / Input */
+    .admin-select, .admin-input {
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .admin-select:focus, .admin-input:focus { border-color: var(--accent); }
+
+    .admin-input { min-width: 60px; }
+
+    /* Toggle switch */
+    .toggle {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      background: var(--border);
+      border-radius: 11px;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    .toggle.on { background: var(--success); }
+
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: white;
+      top: 3px;
+      left: 3px;
+      transition: transform var(--transition);
+    }
+
+    .toggle.on::after { transform: translateX(18px); }
+
+    /* Feature Flags Grid */
+    .flags-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .flag-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: all var(--transition);
+    }
+
+    .flag-card:hover { border-color: rgba(108,92,231,0.3); }
+
+    .flag-card .flag-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .flag-card .flag-key {
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .flag-card .flag-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    /* Section header */
+    .section-header {
+      margin-bottom: 20px;
+    }
+
+    .section-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .section-header p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Health indicator */
+    .health-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .health-dot.online { background: var(--success); box-shadow: 0 0 6px var(--success); }
+    .health-dot.offline { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+
+    /* Loading */
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      min-height: 300px;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* Fade-in animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .user-name { font-weight: 700; color: var(--text-primary); }
+    .user-email { font-size: 12px; color: var(--text-muted); font-family: monospace; }
+    .mono { font-family: 'Courier New', monospace; }
+  </style>
+</head>
+<body>
+
+<div class="admin-shell">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <h1>TigDesign Admin</h1>
+      <div class="dev-badge">Dev Mode — Auth Bypassed</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-label">Overview</div>
+        <div class="nav-item active" data-tab="users" onclick="switchTab('users')">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          User Governance
+          <span class="badge" id="users-count">0</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-label">AI Platform</div>
+        <div class="nav-item" data-tab="ai-config" onclick="switchTab('ai-config')">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          AI Gateway & Config
+        </div>
+        <div class="nav-item" data-tab="analytics" onclick="switchTab('analytics')">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Analytics & Telemetry
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-label">Platform</div>
+        <div class="nav-item" data-tab="orders" onclick="switchTab('orders')">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          Orders Queue
+          <span class="badge" id="orders-count">0</span>
+        </div>
+        <div class="nav-item" data-tab="system" onclick="switchTab('system')">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+          System Health
+        </div>
+      </div>
+    </nav>
+
+    <div style="padding: 16px; border-top: 1px solid var(--border);">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div class="topbar-avatar">A</div>
+        <div>
+          <div style="font-size: 12px; font-weight: 600;">Admin (Dev)</div>
+          <div style="font-size: 10px; color: var(--text-muted);">auth@bypassed</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2 id="topbar-title">User Governance</h2>
+        <p id="topbar-desc">Manage user roles, credit balances, and permissions</p>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn" onclick="refreshAll()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Refresh
+        </button>
+        <a href="http://localhost:3000" target="_blank" class="topbar-btn" style="text-decoration:none;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Open Main App
+        </a>
+      </div>
+    </div>
+
+    <div class="content-area">
+      <!-- USERS TAB -->
+      <div class="tab-panel active" id="tab-users">
+        <div class="metric-grid" id="user-metrics"></div>
+        <div id="users-table-container">
+          <div class="loading-screen"><div class="spinner"></div>Loading user data...</div>
+        </div>
+      </div>
+
+      <!-- AI CONFIG TAB -->
+      <div class="tab-panel" id="tab-ai-config">
+        <div class="section-header">
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Feature Flags
+          </h3>
+          <p>Toggle platform capabilities without redeployment</p>
+        </div>
+        <div class="flags-grid" id="flags-container">
+          <div class="loading-screen"><div class="spinner"></div>Loading feature flags...</div>
+        </div>
+
+        <div class="section-header" style="margin-top: 36px;">
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+            Model Routing Rules
+          </h3>
+          <p>Configure which LLM handles which specialized task</p>
+        </div>
+        <div id="routes-table-container">
+          <div class="loading-screen"><div class="spinner"></div>Loading routing config...</div>
+        </div>
+      </div>
+
+      <!-- ANALYTICS TAB -->
+      <div class="tab-panel" id="tab-analytics">
+        <div class="metric-grid" id="analytics-metrics"></div>
+
+        <div class="section-header">
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Model Usage & Costs
+          </h3>
+        </div>
+        <div id="costs-table-container">
+          <div class="loading-screen"><div class="spinner"></div>Loading cost data...</div>
+        </div>
+
+        <div class="section-header" style="margin-top: 36px;">
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Provider Health Logs
+          </h3>
+        </div>
+        <div id="health-table-container">
+          <div class="loading-screen"><div class="spinner"></div>Loading health logs...</div>
+        </div>
+      </div>
+
+      <!-- ORDERS TAB -->
+      <div class="tab-panel" id="tab-orders">
+        <div class="metric-grid" id="order-metrics"></div>
+        <div id="orders-table-container">
+          <div class="loading-screen"><div class="spinner"></div>Loading orders...</div>
+        </div>
+      </div>
+
+      <!-- SYSTEM TAB -->
+      <div class="tab-panel" id="tab-system">
+        <div class="metric-grid">
+          <div class="metric-card success">
+            <div class="label">API Server</div>
+            <div class="value" style="color:var(--success)">Online</div>
+            <div class="sub">localhost:3000</div>
+          </div>
+          <div class="metric-card accent">
+            <div class="label">Admin Server</div>
+            <div class="value" style="color:var(--accent)">Online</div>
+            <div class="sub">localhost:3001</div>
+          </div>
+          <div class="metric-card blue">
+            <div class="label">Database</div>
+            <div class="value" id="db-status" style="color:var(--blue)">Checking...</div>
+            <div class="sub">Neon PostgreSQL</div>
+          </div>
+          <div class="metric-card warning">
+            <div class="label">Auth Mode</div>
+            <div class="value" style="color:var(--warning); font-size:22px;">Bypassed</div>
+            <div class="sub">Dev mode — no login required</div>
+          </div>
+        </div>
+        <div class="data-table-wrapper">
+          <div class="data-table-header">
+            <h3>Platform Architecture Modules</h3>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Module</th>
+                <th>Status</th>
+                <th>Layer</th>
+                <th>Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="user-name">Platform Kernel & DI</td><td><span class="badge success">Active</span></td><td><span class="mono">core/kernel</span></td><td>5/10</td></tr>
+              <tr><td class="user-name">Command Bus</td><td><span class="badge success">Active</span></td><td><span class="mono">core/commands</span></td><td>5/10</td></tr>
+              <tr><td class="user-name">Event Bus</td><td><span class="badge success">Active</span></td><td><span class="mono">core/events</span></td><td>5/10</td></tr>
+              <tr><td class="user-name">Telemetry Logger</td><td><span class="badge success">Active</span></td><td><span class="mono">core/logging</span></td><td>5/10</td></tr>
+              <tr><td class="user-name">AI Pipeline</td><td><span class="badge success">Active</span></td><td><span class="mono">features/ai</span></td><td>7/10</td></tr>
+              <tr><td class="user-name">AI Gateway</td><td><span class="badge success">Active</span></td><td><span class="mono">modules/ai</span></td><td>7/10</td></tr>
+              <tr><td class="user-name">Fabric Renderer</td><td><span class="badge warning">Partial</span></td><td><span class="mono">modules/renderer</span></td><td>4/10</td></tr>
+              <tr><td class="user-name">Storage Repository</td><td><span class="badge success">Active</span></td><td><span class="mono">modules/storage</span></td><td>5/10</td></tr>
+              <tr><td class="user-name">Design System Runtime</td><td><span class="badge success">Active</span></td><td><span class="mono">core/design-system</span></td><td>5/10</td></tr>
+              <tr><td class="user-name">EditorOS</td><td><span class="badge warning">Partial</span></td><td><span class="mono">modules/editor</span></td><td>4/10</td></tr>
+              <tr><td class="user-name">Plugin SDK</td><td><span class="badge danger">Skeleton</span></td><td><span class="mono">core/plugins</span></td><td>3/10</td></tr>
+              <tr><td class="user-name">Workflow Engine</td><td><span class="badge danger">Skeleton</span></td><td><span class="mono">core/workflow</span></td><td>2/10</td></tr>
+              <tr><td class="user-name">DSL Compiler</td><td><span class="badge danger">Skeleton</span></td><td><span class="mono">core/ai</span></td><td>3/10</td></tr>
+              <tr><td class="user-name">Zero Trust Security</td><td><span class="badge warning">Partial</span></td><td><span class="mono">core/security</span></td><td>4/10</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = "";  // Same-origin via proxy
+const TAB_TITLES = {
+  users: { title: "User Governance", desc: "Manage user roles, credit balances, and permissions" },
+  "ai-config": { title: "AI Gateway & Configuration", desc: "Feature flags, model routing rules, and provider settings" },
+  analytics: { title: "AI Analytics & Telemetry", desc: "Monitor platform performance, costs, and provider health" },
+  orders: { title: "Orders Queue", desc: "Review and manage all design orders" },
+  system: { title: "System Health", desc: "Platform architecture status and module overview" },
+};
+
+let state = { users: [], orders: [], configs: { flags: [], providers: [], models: [], routes: [] }, analytics: null };
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  
+  const panel = document.getElementById(`tab-${tabId}`);
+  const nav = document.querySelector(`[data-tab="${tabId}"]`);
+  if (panel) { panel.classList.add('active'); panel.classList.add('fade-in'); }
+  if (nav) nav.classList.add('active');
+  
+  const info = TAB_TITLES[tabId];
+  if (info) {
+    document.getElementById('topbar-title').textContent = info.title;
+    document.getElementById('topbar-desc').textContent = info.desc;
+  }
+}
+
+async function fetchJSON(url) {
+  try {
+    const res = await fetch(API_BASE + url);
+    if (!res.ok) return null;
+    const json = await res.json();
+    return json.data || json;
+  } catch (e) {
+    console.warn(`API fetch failed: ${url}`, e);
+    return null;
+  }
+}
+
+function renderMetricCard(label, value, sub, colorClass = 'accent') {
+  return `<div class="metric-card ${colorClass}">
+    <div class="label">${label}</div>
+    <div class="value">${value}</div>
+    <div class="sub">${sub}</div>
+  </div>`;
+}
+
+// ─── USERS ───
+async function loadUsers() {
+  const data = await fetchJSON("/api/users");
+  state.users = Array.isArray(data) ? data : [];
+  document.getElementById('users-count').textContent = state.users.length;
+  
+  const designers = state.users.filter(u => u.role === "DESIGNER").length;
+  const admins = state.users.filter(u => u.role === "ADMIN").length;
+  const customers = state.users.filter(u => u.role === "CUSTOMER" || !u.role).length;
+  const totalCredits = state.users.reduce((acc, u) => acc + (u.creditBalance || 0), 0);
+
+  document.getElementById('user-metrics').innerHTML = [
+    renderMetricCard("Total Users", state.users.length, `${designers} designers · ${admins} admins`, "accent"),
+    renderMetricCard("Customers", customers, "Standard accounts", "blue"),
+    renderMetricCard("Designers", designers, "Portal access granted", "success"),
+    renderMetricCard("Total Credits", totalCredits.toLocaleString(), "Platform credit pool", "warning"),
+  ].join('');
+
+  if (state.users.length === 0) {
+    document.getElementById('users-table-container').innerHTML = '<div class="empty-state">No users found in the database.</div>';
+    return;
+  }
+
+  const rows = state.users.map(u => `
+    <tr>
+      <td>
+        <div class="user-name">${u.name || "Unnamed User"}</div>
+        <div class="user-email">${u.email || "-"}</div>
+      </td>
+      <td>
+        <select class="admin-select" onchange="changeRole('${u.id}', this.value)">
+          <option value="CUSTOMER" ${u.role === "CUSTOMER" || !u.role ? "selected" : ""}>CUSTOMER</option>
+          <option value="DESIGNER" ${u.role === "DESIGNER" ? "selected" : ""}>DESIGNER</option>
+          <option value="ADMIN" ${u.role === "ADMIN" ? "selected" : ""}>ADMIN</option>
+        </select>
+      </td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="number" class="admin-input" style="width:80px;" value="${u.creditBalance || 0}" id="credits-${u.id}" />
+          <button class="btn btn-success" style="padding:5px 10px;font-size:11px;" onclick="saveCredits('${u.id}')">Save</button>
+        </div>
+      </td>
+      <td>
+        <span class="badge ${u.role === 'ADMIN' ? 'accent' : u.role === 'DESIGNER' ? 'blue' : 'success'}">
+          ${u.role === 'ADMIN' ? 'Superadmin' : u.role === 'DESIGNER' ? 'Portal Access' : 'Standard'}
+        </span>
+      </td>
+    </tr>
+  `).join('');
+
+  document.getElementById('users-table-container').innerHTML = `
+    <div class="data-table-wrapper">
+      <div class="data-table-header">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Roles & Credit Ledger (${state.users.length})
+        </h3>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>User</th><th>Role</th><th>Credits</th><th>Status</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+async function changeRole(userId, newRole) {
+  try {
+    await fetch(`/api/users/${userId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ role: newRole }),
+    });
+  } catch (e) { console.error(e); }
+}
+
+async function saveCredits(userId) {
+  const input = document.getElementById(`credits-${userId}`);
+  const val = parseInt(input.value) || 0;
+  try {
+    await fetch(`/api/users/${userId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ creditBalance: val }),
+    });
+    input.style.borderColor = "var(--success)";
+    setTimeout(() => input.style.borderColor = "var(--border)", 1500);
+  } catch (e) { console.error(e); }
+}
+
+// ─── ORDERS ───
+async function loadOrders() {
+  const data = await fetchJSON("/api/orders");
+  state.orders = Array.isArray(data) ? data : [];
+  document.getElementById('orders-count').textContent = state.orders.length;
+
+  const totalCharged = state.orders.reduce((a, o) => a + (o.creditsCharged || 0), 0);
+  const pending = state.orders.filter(o => o.status === "PENDING" || o.status === "IN_PROGRESS").length;
+
+  document.getElementById('order-metrics').innerHTML = [
+    renderMetricCard("Total Orders", state.orders.length, "All design orders", "accent"),
+    renderMetricCard("Credits Transacted", totalCharged, "Total credits charged", "success"),
+    renderMetricCard("Pending / Active", pending, "Awaiting completion", "warning"),
+  ].join('');
+
+  if (state.orders.length === 0) {
+    document.getElementById('orders-table-container').innerHTML = '<div class="empty-state">No orders found.</div>';
+    return;
+  }
+
+  const rows = state.orders.map(o => `
+    <tr>
+      <td class="mono" style="color:var(--text-primary);font-weight:600;">${(o.id || "").slice(0,8)}...</td>
+      <td>${o.projectName || o.projectId || "-"}</td>
+      <td><span class="badge ${o.status === 'COMPLETED' ? 'success' : o.status === 'CANCELLED' ? 'danger' : 'warning'}">${o.status || "PENDING"}</span></td>
+      <td style="font-weight:700;">${o.creditsCharged || 0}</td>
+      <td style="color:var(--text-muted);">${o.createdAt ? new Date(o.createdAt).toLocaleDateString() : "-"}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('orders-table-container').innerHTML = `
+    <div class="data-table-wrapper">
+      <div class="data-table-header"><h3>All Orders</h3></div>
+      <table class="data-table">
+        <thead><tr><th>Order ID</th><th>Project</th><th>Status</th><th>Credits</th><th>Created</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ─── AI CONFIG ───
+async function loadConfigs() {
+  const data = await fetchJSON("/api/admin-settings/configs");
+  if (data) state.configs = data;
+
+  // Flags
+  if (state.configs.flags.length === 0) {
+    document.getElementById('flags-container').innerHTML = '<div class="empty-state">No feature flags configured. Run DB seeds to populate.</div>';
+  } else {
+    document.getElementById('flags-container').innerHTML = state.configs.flags.map(f => `
+      <div class="flag-card">
+        <div class="flag-header">
+          <span class="flag-key">${f.flagKey}</span>
+          <div class="toggle ${f.isEnabledByDefault ? 'on' : ''}" onclick="toggleFlag('${f.flagKey}', ${f.isEnabledByDefault})"></div>
+        </div>
+        <div class="flag-desc">${f.description || "No description"}</div>
+        <span class="badge ${f.isEnabledByDefault ? 'success' : 'danger'}">${f.isEnabledByDefault ? 'Active' : 'Disabled'}</span>
+      </div>
+    `).join('');
+  }
+
+  // Routes
+  if (state.configs.routes.length === 0) {
+    document.getElementById('routes-table-container').innerHTML = '<div class="empty-state">No model routes configured.</div>';
+  } else {
+    const rows = state.configs.routes.map(r => {
+      const primaryModel = state.configs.models.find(m => m.id === r.primaryModelId);
+      const fallbackModel = state.configs.models.find(m => m.id === r.fallbackModelId);
+      return `
+        <tr>
+          <td><span class="mono" style="background:var(--bg-elevated);padding:4px 10px;border-radius:6px;font-weight:700;color:var(--text-primary);">${r.taskCode}</span></td>
+          <td style="font-weight:600;color:var(--text-primary);">${primaryModel?.displayName || r.primaryModelId}</td>
+          <td style="color:var(--text-muted);">${fallbackModel?.displayName || "None"}</td>
+          <td class="mono">${r.temperature}</td>
+        </tr>`;
+    }).join('');
+
+    document.getElementById('routes-table-container').innerHTML = `
+      <div class="data-table-wrapper">
+        <div class="data-table-header"><h3>Routing Table</h3></div>
+        <table class="data-table">
+          <thead><tr><th>Task Code</th><th>Primary Model</th><th>Fallback</th><th>Temp</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+}
+
+async function toggleFlag(flagKey, current) {
+  try {
+    await fetch("/api/admin-settings/feature-flags", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ flagKey, isEnabled: !current }),
+    });
+    loadConfigs();
+  } catch (e) { console.error(e); }
+}
+
+// ─── ANALYTICS ───
+async function loadAnalytics() {
+  const data = await fetchJSON("/api/admin-settings/analytics");
+  if (data) state.analytics = data;
+
+  if (!state.analytics) {
+    document.getElementById('analytics-metrics').innerHTML = '<div class="empty-state">Analytics data not available.</div>';
+    return;
+  }
+
+  const q = state.analytics.qualityMetrics || {};
+
+  document.getElementById('analytics-metrics').innerHTML = [
+    renderMetricCard("Avg Latency", q.avgLatency ? (q.avgLatency / 1000).toFixed(2) + "s" : "N/A", "Multi-agent build time", "accent"),
+    renderMetricCard("Quality Score", q.avgQuality ? q.avgQuality.toFixed(1) + "/100" : "N/A", "WCAG compliance score", "success"),
+    renderMetricCard("Success Rate", q.successRate ? (q.successRate * 100).toFixed(1) + "%" : "N/A", "Self-correction recovery", "blue"),
+    renderMetricCard("Total AI Builds", q.totalRuns || 0, "Synthesized wireframes", "warning"),
+  ].join('');
+
+  // Costs
+  const costs = state.analytics.costMetrics || [];
+  if (costs.length === 0) {
+    document.getElementById('costs-table-container').innerHTML = '<div class="empty-state">No billing records tracked yet.</div>';
+  } else {
+    const rows = costs.map(c => `
+      <tr>
+        <td class="user-name">${c.providerSlug?.toUpperCase()} — ${c.modelIdentifier}</td>
+        <td style="font-weight:600;">${c.totalRequests}</td>
+        <td class="mono">${(c.totalTokens || 0).toLocaleString()}</td>
+        <td style="color:var(--success);font-weight:700;">${c.cacheHits || 0}</td>
+        <td style="font-weight:700;">$${(c.totalCostUsd || 0).toFixed(4)}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('costs-table-container').innerHTML = `
+      <div class="data-table-wrapper">
+        <div class="data-table-header"><h3>Model Usage Costs</h3></div>
+        <table class="data-table">
+          <thead><tr><th>Provider / Model</th><th>Requests</th><th>Tokens</th><th>Cache Hits</th><th>USD Cost</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  // Health
+  const health = state.analytics.healthLogs || [];
+  if (health.length === 0) {
+    document.getElementById('health-table-container').innerHTML = '<div class="empty-state">No provider health logs.</div>';
+  } else {
+    const rows = health.map(h => `
+      <tr>
+        <td class="user-name">${h.providerSlug?.toUpperCase()}</td>
+        <td>
+          <span style="display:flex;align-items:center;gap:6px;">
+            <span class="health-dot ${h.isAvailable ? 'online' : 'offline'}"></span>
+            <span style="font-weight:600;color:${h.isAvailable ? 'var(--success)' : 'var(--danger)'};">${h.isAvailable ? "Online" : "Offline"}</span>
+          </span>
+        </td>
+        <td>${((h.failureRate || 0) * 100).toFixed(1)}%</td>
+        <td class="mono">${h.averageLatencyMs || 0}ms</td>
+        <td style="color:var(--text-muted);">${h.updatedAt ? new Date(h.updatedAt).toLocaleString() : "-"}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('health-table-container').innerHTML = `
+      <div class="data-table-wrapper">
+        <div class="data-table-header"><h3>Provider Health</h3></div>
+        <table class="data-table">
+          <thead><tr><th>Provider</th><th>Status</th><th>Failure Rate</th><th>Latency</th><th>Last Check</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+}
+
+// ─── System health check ───
+async function checkDbHealth() {
+  try {
+    const res = await fetch("/api/users");
+    document.getElementById('db-status').textContent = res.ok ? "Connected" : "Error";
+    document.getElementById('db-status').style.color = res.ok ? "var(--success)" : "var(--danger)";
+  } catch {
+    document.getElementById('db-status').textContent = "Offline";
+    document.getElementById('db-status').style.color = "var(--danger)";
+  }
+}
+
+// ─── INIT ───
+async function refreshAll() {
+  await Promise.all([loadUsers(), loadOrders(), loadConfigs(), loadAnalytics(), checkDbHealth()]);
+}
+
+refreshAll();
+</script>
+
+</body>
+</html>
