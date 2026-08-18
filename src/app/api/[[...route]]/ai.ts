@@ -133,7 +133,7 @@ const app = new Hono()
       "json",
       z.object({
         categoryId: z.string(),
-        wizardAnswers: z.record(z.any()),
+        wizardAnswers: z.record(z.string(), z.any()),
       }),
     ),
     async (c) => {
@@ -659,7 +659,7 @@ const app = new Hono()
       "json",
       z.object({
         taskCode: z.string(),
-        payload: z.record(z.any()),
+        payload: z.record(z.string(), z.any()),
         workspaceId: z.string().optional(),
         projectId: z.string().optional(),
       })

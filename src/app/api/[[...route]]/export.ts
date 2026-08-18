@@ -29,7 +29,7 @@ const app = new Hono()
           "nextjs",
           "swiftui",
         ]),
-        canvasJson: z.record(z.any()),
+        canvasJson: z.record(z.string(), z.any()),
         options: z
           .object({
             quality: z.number().optional(),
@@ -81,7 +81,7 @@ const app = new Hono()
       z.object({
         projectId: z.string().min(1),
         targetFramework: z.enum(["react", "nextjs", "html-tailwind", "swiftui"]),
-        canvasJson: z.record(z.any()),
+        canvasJson: z.record(z.string(), z.any()),
         customInstructions: z.string().optional(),
         enforceWcagAA: z.boolean().optional(),
         workspaceId: z.string().optional(),

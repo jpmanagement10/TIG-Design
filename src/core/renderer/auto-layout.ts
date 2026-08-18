@@ -1,4 +1,3 @@
-import { fabric } from "fabric";
 import { THEME_PALETTES, TYPOGRAPHY_TOKENS, RADIUS_TOKENS, SPACING_TOKENS, ColorPalette } from "../design-system/tokens";
 
 export interface LayoutBox {

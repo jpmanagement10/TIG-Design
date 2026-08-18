@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from "react";
 import { Sparkles, Send, Loader, Bot, User, Wand2, Plus, Zap, RefreshCw, X, Paperclip, Image as ImageIcon } from "lucide-react";
-import { fabric } from "fabric";
 
 import { ActiveTool, Editor } from "@/features/editor/types";
 import { SemanticIntentParser } from "@/features/ai/intent-parser";

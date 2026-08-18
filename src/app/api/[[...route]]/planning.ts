@@ -23,7 +23,7 @@ const app = new Hono()
         domain: z.string().optional(),
         defaultWidth: z.number().int().optional(),
         defaultHeight: z.number().int().optional(),
-        wizardAnswers: z.record(z.any()),
+        wizardAnswers: z.record(z.string(), z.any()),
         workspaceId: z.string().optional().nullable(),
       })
     ),
@@ -56,7 +56,7 @@ const app = new Hono()
       z.object({
         prompt: z.string().optional(),
         categoryName: z.string().optional(),
-        currentAnswers: z.record(z.any()).optional(),
+        currentAnswers: z.record(z.string(), z.any()).optional(),
         workspaceId: z.string().optional().nullable(),
       })
     ),
@@ -82,8 +82,8 @@ const app = new Hono()
     zValidator(
       "json",
       z.object({
-        currentAnswers: z.record(z.any()),
-        userClarifications: z.record(z.any()),
+        currentAnswers: z.record(z.string(), z.any()),
+        userClarifications: z.record(z.string(), z.any()),
       })
     ),
     async (c) => {

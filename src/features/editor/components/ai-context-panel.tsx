@@ -63,7 +63,7 @@ export const AIContextPanel = ({
   const [reprompt, setReprompt] = useState("");
   const [isRepromptOpen, setIsRepromptOpen] = useState(false);
   const autoStartFired = useRef(false);
-  const pollTimer = useRef<NodeJS.Timeout>();
+  const pollTimer = useRef<NodeJS.Timeout | undefined>(undefined);
 
   // ─── Auto-generate on first visit (500ms delay for canvas init) ───
   useEffect(() => {

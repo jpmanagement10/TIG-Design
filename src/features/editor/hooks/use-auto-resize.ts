@@ -1,8 +1,8 @@
-import { fabric } from "fabric";
+import { Canvas, iMatrix, Point, util } from "fabric";
 import { useCallback, useEffect } from "react";
 
 interface UseAutoResizeProps {
-  canvas: fabric.Canvas | null;
+  canvas: Canvas | null;
   container: HTMLDivElement | null;
 }
 
@@ -13,28 +13,27 @@ export const useAutoResize = ({ canvas, container }: UseAutoResizeProps) => {
     const width = container.offsetWidth;
     const height = container.offsetHeight;
 
-    canvas.setWidth(width);
-    canvas.setHeight(height);
+    canvas.setDimensions({ width, height });
 
-    const center = canvas.getCenter();
+    const center = canvas.getCenterPoint();
 
     const zoomRatio = 0.85;
     const localWorkspace = canvas
       .getObjects()
-      .find((object) => object.name === "clip");
+      .find((object) => (object as any).name === "clip");
 
     if (!localWorkspace) return;
 
     // @ts-ignore
-    const scale = fabric.util.findScaleToFit(localWorkspace, {
+    const scale = util.findScaleToFit(localWorkspace, {
       width: width,
       height: height,
     });
 
     const zoom = zoomRatio * scale;
 
-    canvas.setViewportTransform(fabric.iMatrix.concat());
-    canvas.zoomToPoint(new fabric.Point(center.left, center.top), zoom);
+    canvas.setViewportTransform([...iMatrix] as typeof iMatrix);
+    canvas.zoomToPoint(new Point(center.x, center.y), zoom);
 
     if (!localWorkspace) return;
 

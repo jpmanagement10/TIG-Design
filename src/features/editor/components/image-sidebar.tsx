@@ -258,7 +258,7 @@ export const ImageSidebar = ({
                     <Image
                       fill
                       src={image.urls.small}
-                      alt={image.alt_description || "Stock Image"}
+                      alt={image.description || "Stock Image"}
                       className="object-cover"
                     />
                     <Link
@@ -266,7 +266,7 @@ export const ImageSidebar = ({
                       href={image.links.html}
                       className="opacity-0 group-hover:opacity-100 absolute left-0 bottom-0 w-full text-[10px] truncate text-white hover:underline p-1 bg-black/60 text-left"
                     >
-                      {image.user.name}
+                      {image.user.first_name} {image.user.last_name}
                     </Link>
                   </button>
                 );

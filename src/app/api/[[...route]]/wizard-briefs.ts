@@ -32,7 +32,7 @@ const app = new Hono()
         styleVibe: z.string().default("Clean Minimalist"),
         targetAudience: z.string().optional(),
         ctaText: z.string().optional(),
-        rawAnswers: z.record(z.any()),
+        rawAnswers: z.record(z.string(), z.any()),
       })
     ),
     async (c) => {

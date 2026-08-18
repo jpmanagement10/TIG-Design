@@ -2,6 +2,7 @@ import { z } from "zod";
 import { Hono } from "hono";
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
+import { verifyAuth } from "@hono/auth-js";
 import { zValidator } from "@hono/zod-validator";
 
 import { db } from "@/db/drizzle";
@@ -41,9 +42,9 @@ const app = new Hono()
       return c.json(null, 200);
     },
   )
-  .get("/", async (c) => {
+  .get("/", verifyAuth(), async (c) => {
     const auth = c.get("authUser");
-    if (!auth.token?.id) {
+    if (!auth?.token?.id) {
       return c.json({ error: "Unauthorized" }, 401);
     }
     const [currentUser] = await db.select().from(users).where(eq(users.id, auth.token.id));
@@ -65,6 +66,7 @@ const app = new Hono()
   })
   .patch(
     "/:id",
+    verifyAuth(),
     zValidator("param", z.object({ id: z.string() })),
     zValidator(
       "json",
@@ -75,7 +77,7 @@ const app = new Hono()
     ),
     async (c) => {
       const auth = c.get("authUser");
-      if (!auth.token?.id) {
+      if (!auth?.token?.id) {
         return c.json({ error: "Unauthorized" }, 401);
       }
       const [currentUser] = await db.select().from(users).where(eq(users.id, auth.token.id));

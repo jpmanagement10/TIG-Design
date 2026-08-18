@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { formatDistanceToNow } from "date-fns";
+import { Point } from "fabric";
 import { 
   MessageSquare, 
   Send, 
@@ -98,7 +99,7 @@ export const CommentsSidebar = ({
       const target = JSON.parse(targetStr);
       if (typeof target.x === "number" && typeof target.y === "number") {
         // Pan and highlight on canvas
-        editor.canvas.absolutePan({ x: target.x - 200, y: target.y - 200 });
+        editor.canvas.absolutePan(new Point(target.x - 200, target.y - 200));
         editor.canvas.requestRenderAll();
       }
     } catch (e) {

@@ -1,8 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: {
-    serverComponentsExternalPackages: ["@neondatabase/serverless", "ws"],
-  },
+  serverExternalPackages: ["@neondatabase/serverless", "ws"],
   images: {
     remotePatterns: [
       {
@@ -18,15 +16,6 @@ const nextConfig = {
         hostname: "replicate.delivery"
       },
     ],
-  },
-  webpack: (config, { isServer }) => {
-    if (!isServer) {
-      config.resolve.fallback = {
-        ...config.resolve.fallback,
-        ws: false,
-      };
-    }
-    return config;
   },
 };
 

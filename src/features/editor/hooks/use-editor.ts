@@ -1,4 +1,18 @@
-import { fabric } from "fabric";
+import {
+  ActiveSelection,
+  Canvas,
+  Circle,
+  FabricImage,
+  FabricObject,
+  Group,
+  Path,
+  Point,
+  Polygon,
+  Rect,
+  Shadow,
+  Textbox,
+  Triangle,
+} from "fabric";
 import { useCallback, useState, useMemo, useRef, useEffect } from "react";
 
 import { 
@@ -64,7 +78,7 @@ const buildEditor = ({
   setStrokeDashArray,
 }: BuildEditorProps): Editor => {
   const generateSaveOptions = (multiplier = 1) => {
-    const workspace = getWorkspace() as fabric.Rect;
+    const workspace = getWorkspace() as Rect;
     const width = workspace?.width || canvas.getWidth();
     const height = workspace?.height || canvas.getHeight();
     const left = workspace?.left || 0;
@@ -72,7 +86,7 @@ const buildEditor = ({
 
     return {
       name: "Image",
-      format: "png",
+      format: "png" as "png" | "jpeg",
       quality: 1,
       multiplier,
       width,
@@ -145,7 +159,7 @@ const buildEditor = ({
   const saveJson = async () => {
     let dataUrl;
     try {
-      dataUrl = canvas.toJSON(JSON_KEYS);
+      dataUrl = canvas.toObject(JSON_KEYS);
     } catch (error) {
       console.error("Error serializing canvas to JSON for saveJson:", error);
       return;
@@ -161,7 +175,7 @@ const buildEditor = ({
   const loadJson = (json: string) => {
     const data = JSON.parse(json);
 
-    canvas.loadFromJSON(data, () => {
+    canvas.loadFromJSON(data).then(() => {
       autoZoom();
     });
   };
@@ -169,10 +183,10 @@ const buildEditor = ({
   const getWorkspace = () => {
     return canvas
     .getObjects()
-    .find((object) => object.name === "clip");
+    .find((object) => (object as any).name === "clip");
   };
 
-  const center = (object: fabric.Object) => {
+  const center = (object: FabricObject) => {
     const workspace = getWorkspace();
     const center = workspace?.getCenterPoint();
 
@@ -205,7 +219,7 @@ const buildEditor = ({
     }
   };
 
-  const addToCanvas = (object: fabric.Object, typeName = "ELEMENT") => {
+  const addToCanvas = (object: FabricObject, typeName = "ELEMENT") => {
     const id = (object as any).id || crypto.randomUUID();
     (object as any).id = id;
     center(object);
@@ -239,9 +253,9 @@ const buildEditor = ({
       let zoomRatio = canvas.getZoom();
       zoomRatio *= 1.2;
       if (zoomRatio > 64) zoomRatio = 64;
-      const center = canvas.getCenter();
+      const center = canvas.getCenterPoint();
       canvas.zoomToPoint(
-        new fabric.Point(center.left, center.top),
+        new Point(center.x, center.y),
         zoomRatio
       );
     },
@@ -249,9 +263,9 @@ const buildEditor = ({
       let zoomRatio = canvas.getZoom();
       zoomRatio /= 1.2;
       if (zoomRatio < 0.01) zoomRatio = 0.01;
-      const center = canvas.getCenter();
+      const center = canvas.getCenterPoint();
       canvas.zoomToPoint(
-        new fabric.Point(center.left, center.top),
+        new Point(center.x, center.y),
         zoomRatio
       );
     },
@@ -261,7 +275,7 @@ const buildEditor = ({
       workspace?.set(value);
       autoZoom();
       save();
-      dispatchCommand("CHANGE_CANVAS_SIZE", workspace?.name || "clip", value);
+      dispatchCommand("CHANGE_CANVAS_SIZE", (workspace as any)?.name || "clip", value);
     },
     changeBackground: (value: string) => {
       const workspace = getWorkspace();
@@ -273,7 +287,7 @@ const buildEditor = ({
         commandBus.dispatch({
           commandId: crypto.randomUUID(),
           commandType: "CHANGE_BACKGROUND",
-          entityId: workspace?.name || "clip",
+          entityId: (workspace as any)?.name || "clip",
           actorId: "user",
           workspaceId: "default",
           projectId: projectId || "default",
@@ -308,8 +322,10 @@ const buildEditor = ({
       canvas.discardActiveObject();
       canvas.renderAll();
       canvas.isDrawingMode = true;
-      canvas.freeDrawingBrush.width = strokeWidth;
-      canvas.freeDrawingBrush.color = strokeColor;
+      if (canvas.freeDrawingBrush) {
+        canvas.freeDrawingBrush.width = strokeWidth;
+        canvas.freeDrawingBrush.color = strokeColor;
+      }
     },
     disableDrawingMode: () => {
       canvas.isDrawingMode = false;
@@ -322,7 +338,7 @@ const buildEditor = ({
       const objects = canvas.getActiveObjects();
       objects.forEach((object) => {
         if (object.type === "image") {
-          const imageObject = object as fabric.Image;
+          const imageObject = object as FabricImage;
 
           const effect = createFilter(value);
 
@@ -332,21 +348,17 @@ const buildEditor = ({
         }
       });
     },
-    addImage: (value: string) => {
-      fabric.Image.fromURL(
-        value,
-        (image) => {
-          const workspace = getWorkspace();
+    addImage: async (value: string) => {
+      const image = await FabricImage.fromURL(value, {
+        crossOrigin: "anonymous",
+      });
 
-          image.scaleToWidth(workspace?.width || 0);
-          image.scaleToHeight(workspace?.height || 0);
+      const workspace = getWorkspace();
 
-          addToCanvas(image, "IMAGE");
-        },
-        {
-          crossOrigin: "anonymous",
-        },
-      );
+      image.scaleToWidth(workspace?.width || 0);
+      image.scaleToHeight(workspace?.height || 0);
+
+      addToCanvas(image, "IMAGE");
     },
     delete: () => {
       canvas.getActiveObjects().forEach((object) => {
@@ -358,7 +370,7 @@ const buildEditor = ({
       canvas.renderAll();
     },
     addText: (value, options) => {
-      const object = new fabric.Textbox(value, {
+      const object = new Textbox(value, {
         ...TEXT_OPTIONS,
         fill: fillColor,
         ...options,
@@ -510,22 +522,22 @@ const buildEditor = ({
     },
     bringForward: () => {
       canvas.getActiveObjects().forEach((object) => {
-        canvas.bringForward(object);
+        canvas.bringObjectForward(object);
       });
 
       canvas.renderAll();
-      
+
       const workspace = getWorkspace();
-      workspace?.sendToBack();
+      if (workspace) canvas.sendObjectToBack(workspace);
     },
     sendBackwards: () => {
       canvas.getActiveObjects().forEach((object) => {
-        canvas.sendBackwards(object);
+        canvas.sendObjectBackwards(object);
       });
 
       canvas.renderAll();
       const workspace = getWorkspace();
-      workspace?.sendToBack();
+      if (workspace) canvas.sendObjectToBack(workspace);
     },
     changeFontFamily: (value: string) => {
       setFontFamily(value);
@@ -556,7 +568,9 @@ const buildEditor = ({
 
         object.set({ stroke: value });
       });
-      canvas.freeDrawingBrush.color = value;
+      if (canvas.freeDrawingBrush) {
+        canvas.freeDrawingBrush.color = value;
+      }
       canvas.renderAll();
     },
     changeStrokeWidth: (value: number) => {
@@ -564,7 +578,9 @@ const buildEditor = ({
       canvas.getActiveObjects().forEach((object) => {
         object.set({ strokeWidth: value });
       });
-      canvas.freeDrawingBrush.width = value;
+      if (canvas.freeDrawingBrush) {
+        canvas.freeDrawingBrush.width = value;
+      }
       canvas.renderAll();
     },
     changeStrokeDashArray: (value: number[]) => {
@@ -575,7 +591,7 @@ const buildEditor = ({
       canvas.renderAll();
     },
     addCircle: () => {
-      const object = new fabric.Circle({
+      const object = new Circle({
         ...CIRCLE_OPTIONS,
         fill: fillColor,
         stroke: strokeColor,
@@ -586,7 +602,7 @@ const buildEditor = ({
       addToCanvas(object, "CIRCLE");
     },
     addSoftRectangle: () => {
-      const object = new fabric.Rect({
+      const object = new Rect({
         ...RECTANGLE_OPTIONS,
         rx: 50,
         ry: 50,
@@ -599,7 +615,7 @@ const buildEditor = ({
       addToCanvas(object, "SOFT_RECTANGLE");
     },
     addRectangle: (options?: any) => {
-      const object = new fabric.Rect({
+      const object = new Rect({
         ...RECTANGLE_OPTIONS,
         fill: fillColor,
         stroke: strokeColor,
@@ -611,7 +627,7 @@ const buildEditor = ({
       addToCanvas(object, "RECTANGLE");
     },
     addTriangle: () => {
-      const object = new fabric.Triangle({
+      const object = new Triangle({
         ...TRIANGLE_OPTIONS,
         fill: fillColor,
         stroke: strokeColor,
@@ -625,7 +641,7 @@ const buildEditor = ({
       const HEIGHT = TRIANGLE_OPTIONS.height;
       const WIDTH = TRIANGLE_OPTIONS.width;
 
-      const object = new fabric.Polygon(
+      const object = new Polygon(
         [
           { x: 0, y: 0 },
           { x: WIDTH, y: 0 },
@@ -646,7 +662,7 @@ const buildEditor = ({
       const HEIGHT = DIAMOND_OPTIONS.height;
       const WIDTH = DIAMOND_OPTIONS.width;
 
-      const object = new fabric.Polygon(
+      const object = new Polygon(
         [
           { x: WIDTH / 2, y: 0 },
           { x: WIDTH, y: HEIGHT / 2 },
@@ -737,15 +753,15 @@ const buildEditor = ({
     },
     getSections: () => {
       const objects = canvas.getObjects() as any[];
-      return objects.filter((o) => o.isSectionGroup === true || (o && o.sectionId)) as fabric.Group[];
+      return objects.filter((o) => o.isSectionGroup === true || (o && o.sectionId)) as Group[];
     },
     addSectionGroup: ({ title, sectionId, height = 500, objects = [] }) => {
-      const workspace = getWorkspace() as fabric.Rect;
+      const workspace = getWorkspace() as Rect;
       const wsTop = workspace?.top || 0;
       const wsLeft = workspace?.left || 0;
       const wsWidth = workspace?.width || 1440;
 
-      const currentSections = (canvas.getObjects() as any[]).filter((o) => o.isSectionGroup === true || (o && o.sectionId)) as fabric.Group[];
+      const currentSections = (canvas.getObjects() as any[]).filter((o) => o.isSectionGroup === true || (o && o.sectionId)) as Group[];
       let lastTop = wsTop;
       let lastHeight = 0;
       if (currentSections.length > 0) {
@@ -756,7 +772,7 @@ const buildEditor = ({
       }
       const newTop = currentSections.length === 0 ? wsTop : lastTop + lastHeight;
 
-      const bgRect = new fabric.Rect({
+      const bgRect = new Rect({
         left: 0,
         top: 0,
         width: wsWidth,
@@ -767,7 +783,7 @@ const buildEditor = ({
         selectable: true,
       });
 
-      const labelText = new fabric.Textbox(title.toUpperCase(), {
+      const labelText = new Textbox(title.toUpperCase(), {
         left: 24,
         top: 24,
         fontSize: 18,
@@ -778,7 +794,7 @@ const buildEditor = ({
       });
 
       const groupObjects = [bgRect, labelText, ...objects];
-      const sectionGroup = new fabric.Group(groupObjects, {
+      const sectionGroup = new Group(groupObjects, {
         left: wsLeft,
         top: newTop,
         selectable: true,
@@ -796,7 +812,7 @@ const buildEditor = ({
     },
     replaceSectionContent: (sectionId, newObjectsJson) => {
       const targetId = sectionId.startsWith("#") ? sectionId : `#${sectionId}`;
-      const sections = (canvas.getObjects() as any[]).filter((o) => o.isSectionGroup === true || (o && o.sectionId)) as fabric.Group[];
+      const sections = (canvas.getObjects() as any[]).filter((o) => o.isSectionGroup === true || (o && o.sectionId)) as Group[];
       const targetSection = sections.find((s: any) => (s as any).sectionId === targetId);
 
       if (targetSection) {
@@ -806,7 +822,7 @@ const buildEditor = ({
         
         canvas.remove(targetSection);
         
-        const bgRect = new fabric.Rect({
+        const bgRect = new Rect({
           left: 0,
           top: 0,
           width: targetSection.width || 1440,
@@ -816,7 +832,7 @@ const buildEditor = ({
           strokeWidth: 2,
         });
 
-        const labelText = new fabric.Textbox(`${title.toUpperCase()} (AI REGENERATED)`, {
+        const labelText = new Textbox(`${title.toUpperCase()} (AI REGENERATED)`, {
           left: 24,
           top: 24,
           fontSize: 18,
@@ -825,11 +841,11 @@ const buildEditor = ({
           fontWeight: 700,
         });
 
-        const innerObjects: fabric.Object[] = [bgRect, labelText];
+        const innerObjects: FabricObject[] = [bgRect, labelText];
         if (Array.isArray(newObjectsJson)) {
           newObjectsJson.forEach((item) => {
             if (item && item.type === "textbox") {
-              innerObjects.push(new fabric.Textbox(item.text || "AI Content", {
+              innerObjects.push(new Textbox(item.text || "AI Content", {
                 left: item.left || 50,
                 top: item.top || 80,
                 fontSize: item.fontSize || 24,
@@ -840,7 +856,7 @@ const buildEditor = ({
           });
         }
 
-        const newGroup = new fabric.Group(innerObjects, {
+        const newGroup = new Group(innerObjects, {
           left: oldLeft,
           top: oldTop,
           selectable: true,
@@ -858,7 +874,7 @@ const buildEditor = ({
     },
     deleteSection: (sectionId) => {
       const targetId = sectionId.startsWith("#") ? sectionId : `#${sectionId}`;
-      const sections = (canvas.getObjects() as any[]).filter((o) => o.isSectionGroup === true || (o && o.sectionId)) as fabric.Group[];
+      const sections = (canvas.getObjects() as any[]).filter((o) => o.isSectionGroup === true || (o && o.sectionId)) as Group[];
       const targetSection = sections.find((s: any) => (s as any).sectionId === targetId);
       if (targetSection) {
         canvas.remove(targetSection);
@@ -867,11 +883,11 @@ const buildEditor = ({
       }
     },
     saveHtml: () => {
-      const workspace = getWorkspace() as fabric.Rect;
-      const objects = canvas.getObjects().filter((o) => o.name !== "clip");
+      const workspace = getWorkspace() as Rect;
+      const objects = canvas.getObjects().filter((o) => (o as any).name !== "clip");
 
       let sectionsHtml = "";
-      const sectionGroups = (canvas.getObjects() as any[]).filter((o) => o.isSectionGroup === true || (o && o.sectionId)) as fabric.Group[];
+      const sectionGroups = (canvas.getObjects() as any[]).filter((o) => o.isSectionGroup === true || (o && o.sectionId)) as Group[];
 
       if (sectionGroups.length > 0) {
         sectionGroups.forEach((group: any) => {
@@ -918,7 +934,7 @@ ${sectionsHtml}
       downloadFile(fileString, "html");
     },
     addFrame: (preset = "desktop") => {
-      const workspace = getWorkspace() as fabric.Rect;
+      const workspace = getWorkspace() as Rect;
       const dimensions = {
         desktop: { width: 1440, height: 900 },
         tablet: { width: 834, height: 1194 },
@@ -926,7 +942,7 @@ ${sectionsHtml}
         custom: { width: 600, height: 600 },
       }[preset] || { width: 1440, height: 900 };
 
-      const frameRect = new fabric.Rect({
+      const frameRect = new Rect({
         left: workspace ? workspace.left! + 50 : 100,
         top: workspace ? workspace.top! + 50 : 100,
         width: dimensions.width,
@@ -943,7 +959,7 @@ ${sectionsHtml}
       save();
     },
     addPolygon: (sides = 5) => {
-      const center = canvas.getCenter();
+      const center = canvas.getCenterPoint();
       const radius = 100;
       const points: { x: number; y: number }[] = [];
       for (let i = 0; i < sides; i++) {
@@ -953,9 +969,9 @@ ${sectionsHtml}
           y: radius * Math.sin(angle),
         });
       }
-      const polygon = new fabric.Polygon(points, {
-        left: center.left - radius,
-        top: center.top - radius,
+      const polygon = new Polygon(points, {
+        left: center.x - radius,
+        top: center.y - radius,
         fill: fillColor,
         stroke: strokeColor,
         strokeWidth: strokeWidth,
@@ -966,7 +982,7 @@ ${sectionsHtml}
       save();
     },
     addStar: (pointsCount = 5) => {
-      const center = canvas.getCenter();
+      const center = canvas.getCenterPoint();
       const outerRadius = 120;
       const innerRadius = 50;
       const points: { x: number; y: number }[] = [];
@@ -979,9 +995,9 @@ ${sectionsHtml}
           y: r * Math.sin(angle),
         });
       }
-      const star = new fabric.Polygon(points, {
-        left: center.left - outerRadius,
-        top: center.top - outerRadius,
+      const star = new Polygon(points, {
+        left: center.x - outerRadius,
+        top: center.y - outerRadius,
         fill: fillColor,
         stroke: strokeColor,
         strokeWidth: strokeWidth,
@@ -992,13 +1008,13 @@ ${sectionsHtml}
       save();
     },
     addArrow: (type = "straight") => {
-      const center = canvas.getCenter();
+      const center = canvas.getCenterPoint();
       const pathData = type === "curved"
         ? "M 0 50 Q 100 0 200 50 L 190 40 M 200 50 L 190 60"
         : "M 0 20 L 200 20 L 185 10 M 200 20 L 185 30";
-      const arrow = new fabric.Path(pathData, {
-        left: center.left - 100,
-        top: center.top - 25,
+      const arrow = new Path(pathData, {
+        left: center.x - 100,
+        top: center.y - 25,
         fill: "transparent",
         stroke: strokeColor || "#000000",
         strokeWidth: strokeWidth || 3,
@@ -1011,10 +1027,10 @@ ${sectionsHtml}
       save();
     },
     addSliceRegion: () => {
-      const center = canvas.getCenter();
-      const sliceBox = new fabric.Rect({
-        left: center.left - 150,
-        top: center.top - 150,
+      const center = canvas.getCenterPoint();
+      const sliceBox = new Rect({
+        left: center.x - 150,
+        top: center.y - 150,
         width: 300,
         height: 300,
         fill: "rgba(59, 130, 246, 0.1)",
@@ -1029,11 +1045,11 @@ ${sectionsHtml}
       save();
     },
     addTextOnPath: (text = "Curved Text") => {
-      const center = canvas.getCenter();
-      const path = new fabric.Path("M 0 50 Q 150 -20 300 50", { fill: "transparent", stroke: "transparent" });
-      const textObj = new fabric.Textbox(text, {
-        left: center.left - 150,
-        top: center.top - 30,
+      const center = canvas.getCenterPoint();
+      const path = new Path("M 0 50 Q 150 -20 300 50", { fill: "transparent", stroke: "transparent" });
+      const textObj = new Textbox(text, {
+        left: center.x - 150,
+        top: center.y - 30,
         fontSize: FONT_SIZE,
         fontFamily: fontFamily,
         fill: fillColor,
@@ -1059,7 +1075,7 @@ ${sectionsHtml}
     performBooleanOperation: (operation) => {
       const activeObjects = canvas.getActiveObjects();
       if (activeObjects.length < 2) return;
-      const group = new fabric.Group(activeObjects, {
+      const group = new Group(activeObjects, {
         fill: fillColor,
         stroke: strokeColor,
         strokeWidth: strokeWidth,
@@ -1073,7 +1089,7 @@ ${sectionsHtml}
     alignSelectedObjects: (alignment) => {
       const activeObjects = canvas.getActiveObjects();
       if (activeObjects.length === 0) return;
-      const workspace = getWorkspace() as fabric.Rect;
+      const workspace = getWorkspace() as Rect;
       const bounds = workspace || { left: 0, top: 0, width: canvas.width!, height: canvas.height! };
 
       if (activeObjects.length === 1) {
@@ -1109,7 +1125,12 @@ ${sectionsHtml}
     groupSelected: () => {
       const activeObj = canvas.getActiveObject();
       if (activeObj && activeObj.type === "activeSelection") {
-        (activeObj as fabric.ActiveSelection).toGroup();
+        const activeSelection = activeObj as ActiveSelection;
+        const objects = activeSelection.removeAll();
+        canvas.remove(activeSelection);
+        const group = new Group(objects);
+        canvas.add(group);
+        canvas.setActiveObject(group);
         canvas.renderAll();
         save();
       }
@@ -1117,7 +1138,11 @@ ${sectionsHtml}
     ungroupSelected: () => {
       const activeObj = canvas.getActiveObject();
       if (activeObj && activeObj.type === "group") {
-        (activeObj as fabric.Group).toActiveSelection();
+        const group = activeObj as Group;
+        const objects = group.removeAll();
+        canvas.remove(group);
+        const selection = new ActiveSelection(objects, { canvas });
+        canvas.setActiveObject(selection);
         canvas.renderAll();
         save();
       }
@@ -1159,9 +1184,9 @@ export const useEditor = ({
   const initialHeight = useRef(defaultHeight);
 
   const [status, setStatus] = useState<EditorStatus>("UNINITIALIZED");
-  const [canvas, setCanvas] = useState<fabric.Canvas | null>(null);
+  const [canvas, setCanvas] = useState<Canvas | null>(null);
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
-  const [selectedObjects, setSelectedObjects] = useState<fabric.Object[]>([]);
+  const [selectedObjects, setSelectedObjects] = useState<FabricObject[]>([]);
 
   const [fontFamily, setFontFamily] = useState(FONT_FAMILY);
   const [fillColor, setFillColor] = useState(FILL_COLOR);
@@ -1295,11 +1320,11 @@ export const useEditor = ({
       initialCanvas,
       initialContainer,
     }: {
-      initialCanvas: fabric.Canvas;
+      initialCanvas: Canvas;
       initialContainer: HTMLDivElement;
     }) => {
       setStatus("BOOTING");
-      fabric.Object.prototype.set({
+      FabricObject.prototype.set({
         cornerColor: "#FFF",
         cornerStyle: "circle",
         borderColor: "#3b82f6",
@@ -1311,14 +1336,14 @@ export const useEditor = ({
 
       setStatus("CANVAS_CREATED");
 
-      const initialWorkspace = new fabric.Rect({
+      const initialWorkspace = new Rect({
         width: initialWidth.current,
         height: initialHeight.current,
         name: "clip",
         fill: "white",
         selectable: false,
         hasControls: false,
-        shadow: new fabric.Shadow({
+        shadow: new Shadow({
           color: "rgba(0,0,0,0.8)",
           blur: 5,
         }),
@@ -1326,8 +1351,10 @@ export const useEditor = ({
 
       setStatus("WORKSPACE_REGISTERED");
 
-      initialCanvas.setWidth(initialContainer.offsetWidth);
-      initialCanvas.setHeight(initialContainer.offsetHeight);
+      initialCanvas.setDimensions({
+        width: initialContainer.offsetWidth,
+        height: initialContainer.offsetHeight,
+      });
 
       initialCanvas.add(initialWorkspace);
       initialCanvas.centerObject(initialWorkspace);
@@ -1339,7 +1366,7 @@ export const useEditor = ({
       setContainer(initialContainer);
 
       const currentState = JSON.stringify(
-        initialCanvas.toJSON(JSON_KEYS)
+        initialCanvas.toObject(JSON_KEYS)
       );
       canvasHistory.current = [currentState];
       setHistoryIndex(0);

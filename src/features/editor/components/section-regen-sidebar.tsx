@@ -59,7 +59,7 @@ export const SectionRegenSidebar = ({
       {
         projectId,
         prompt: `Section [${selectedSectionId}]: ${prompt}`,
-        currentJson: JSON.stringify(editor?.canvas.toJSON(["sectionId", "sectionTitle", "isSectionGroup"]) || {}),
+        currentJson: JSON.stringify(editor?.canvas.toObject(["sectionId", "sectionTitle", "isSectionGroup"]) || {}),
       },
       {
         onSuccess: (response: any) => {
