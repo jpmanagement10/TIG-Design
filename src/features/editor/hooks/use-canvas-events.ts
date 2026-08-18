@@ -1,10 +1,10 @@
-import { fabric } from "fabric";
+import { Canvas, FabricObject, Point } from "fabric";
 import { useEffect } from "react";
 
 interface UseCanvasEventsProps {
   save: () => void;
-  canvas: fabric.Canvas | null;
-  setSelectedObjects: (objects: fabric.Object[]) => void;
+  canvas: Canvas | null;
+  setSelectedObjects: (objects: FabricObject[]) => void;
   clearSelectionCallback?: () => void;
 };
 
@@ -41,7 +41,7 @@ export const useCanvasEvents = ({
           zoom *= 0.999 ** delta;
           if (zoom > 64) zoom = 64;
           if (zoom < 0.01) zoom = 0.01;
-          canvas.zoomToPoint({ x: opt.e.offsetX, y: opt.e.offsetY }, zoom);
+          canvas.zoomToPoint(new Point(opt.e.offsetX, opt.e.offsetY), zoom);
         } else {
           const vpt = canvas.viewportTransform;
           if (vpt) {

@@ -1,5 +1,4 @@
-import { fabric } from "fabric";
-import { ITextboxOptions } from "fabric/fabric-impl";
+import { Canvas, FabricObject, Group, TextboxProps } from "fabric";
 import * as material from "material-colors";
 
 export const JSON_KEYS = [
@@ -209,11 +208,11 @@ export type BuildEditorProps = {
   autoZoom: () => void;
   copy: () => void;
   paste: () => void;
-  canvas: fabric.Canvas;
+  canvas: Canvas;
   fillColor: string;
   strokeColor: string;
   strokeWidth: number;
-  selectedObjects: fabric.Object[];
+  selectedObjects: FabricObject[];
   strokeDashArray: number[];
   fontFamily: string;
   setStrokeDashArray: (value: number[]) => void;
@@ -241,7 +240,7 @@ export interface Editor {
   autoZoom: () => void;
   zoomIn: () => void;
   zoomOut: () => void;
-  getWorkspace: () => fabric.Object | undefined;
+  getWorkspace: () => FabricObject | undefined;
   changeBackground: (value: string) => void;
   changeSize: (value: { width: number; height: number }) => void;
   enableDrawingMode: () => void;
@@ -265,7 +264,7 @@ export interface Editor {
   getActiveFontWeight: () => number;
   getActiveFontFamily: () => string;
   changeFontFamily: (value: string) => void;
-  addText: (value: string, options?: ITextboxOptions) => void;
+  addText: (value: string, options?: Partial<TextboxProps>) => void;
   getActiveOpacity: () => number;
   changeOpacity: (value: number) => void;
   bringForward: () => void;
@@ -280,14 +279,14 @@ export interface Editor {
   addTriangle: () => void;
   addInverseTriangle: () => void;
   addDiamond: () => void;
-  canvas: fabric.Canvas;
+  canvas: Canvas;
   getActiveFillColor: () => string;
   getActiveStrokeColor: () => string;
   getActiveStrokeWidth: () => number;
   getActiveStrokeDashArray: () => number[];
-  selectedObjects: fabric.Object[];
-  getSections: () => fabric.Group[];
-  addSectionGroup: (options: { title: string; sectionId: string; height?: number; objects?: fabric.Object[] }) => fabric.Group;
+  selectedObjects: FabricObject[];
+  getSections: () => Group[];
+  addSectionGroup: (options: { title: string; sectionId: string; height?: number; objects?: FabricObject[] }) => Group;
   replaceSectionContent: (sectionId: string, newObjectsJson: any[]) => void;
   deleteSection: (sectionId: string) => void;
   saveHtml: () => void;

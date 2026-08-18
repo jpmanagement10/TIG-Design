@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { fabric } from "fabric";
-import { 
+import { FabricObject } from "fabric";
+import {
   Layers, 
   Frame, 
   Eye, 
@@ -40,7 +40,7 @@ interface LayerItem {
   type: string;
   visible: boolean;
   locked: boolean;
-  object: fabric.Object;
+  object: FabricObject;
 }
 
 export const SectionsSidebar = ({
@@ -124,14 +124,14 @@ export const SectionsSidebar = ({
 
   const moveLayerUp = (layer: LayerItem, e: React.MouseEvent) => {
     e.stopPropagation();
-    editor?.canvas.bringForward(layer.object);
+    editor?.canvas.bringObjectForward(layer.object);
     editor?.canvas.renderAll();
     updateLayersList();
   };
 
   const moveLayerDown = (layer: LayerItem, e: React.MouseEvent) => {
     e.stopPropagation();
-    editor?.canvas.sendBackwards(layer.object);
+    editor?.canvas.sendObjectBackwards(layer.object);
     editor?.canvas.renderAll();
     updateLayersList();
   };

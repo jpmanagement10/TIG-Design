@@ -1,11 +1,11 @@
 "use client";
 
-import { fabric } from "fabric";
+import { Canvas, FabricText } from "fabric";
 import debounce from "lodash.debounce";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-if (fabric && (fabric as any).Text && (fabric as any).Text.prototype) {
-  (fabric as any).Text.prototype._setTextStyles = function (ctx: any, charStyle: any, forMeasuring: any) {
+if (FabricText && FabricText.prototype) {
+  (FabricText.prototype as any)._setTextStyles = function (ctx: any, charStyle: any, forMeasuring: any) {
     ctx.textBaseline = "alphabetic";
     if (this.path) {
       switch (this.pathAlign) {
@@ -161,14 +161,14 @@ export const Editor = ({ initialData }: EditorProps) => {
     setActiveTool(tool);
   }, [activeTool, editor]);
 
-  const canvasRef = useRef(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const canvasInstanceRef = useRef<fabric.Canvas | null>(null);
+  const canvasInstanceRef = useRef<Canvas | null>(null);
 
   useEffect(() => {
     if (canvasInstanceRef.current) return;
 
-    const canvas = new fabric.Canvas(canvasRef.current, {
+    const canvas = new Canvas(canvasRef.current ?? undefined, {
       controlsAboveOverlay: true,
       preserveObjectStacking: true,
     });

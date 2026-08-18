@@ -1,10 +1,10 @@
-import { fabric } from "fabric";
+import { Canvas, FabricText, util as fabricUtil } from "fabric";
 import { useEffect, useRef } from "react";
 
 import { JSON_KEYS } from "@/features/editor/types";
 
-const util = fabric.util as any;
-if (fabric && util && !util.stylesToArray.__patched) {
+const util = fabricUtil as any;
+if (util && !util.stylesToArray.__patched) {
   const originalStylesToArray = util.stylesToArray;
   util.stylesToArray = function (styles: any, text: string) {
     return originalStylesToArray(styles || {}, text || "");
@@ -12,8 +12,8 @@ if (fabric && util && !util.stylesToArray.__patched) {
   util.stylesToArray.__patched = true;
 }
 
-if (fabric && (fabric as any).Text && (fabric as any).Text.prototype) {
-  (fabric as any).Text.prototype._setTextStyles = function (ctx: any, charStyle: any, forMeasuring: any) {
+if (FabricText && FabricText.prototype) {
+  (FabricText.prototype as any)._setTextStyles = function (ctx: any, charStyle: any, forMeasuring: any) {
     ctx.textBaseline = "alphabetic";
     if (this.path) {
       switch (this.pathAlign) {
@@ -36,7 +36,7 @@ import { EditorStatus } from "@/features/editor/types";
 
 interface UseLoadStateProps {
   autoZoom: () => void;
-  canvas: fabric.Canvas | null;
+  canvas: Canvas | null;
   initialState: React.MutableRefObject<string | undefined>;
   canvasHistory: React.MutableRefObject<string[]>;
   setHistoryIndex: React.Dispatch<React.SetStateAction<number>>;
@@ -118,12 +118,12 @@ export const useLoadState = ({
       }
 
       setStatus?.("PROJECT_RENDERING");
-      canvas.loadFromJSON(parsedData, () => {
+      canvas.loadFromJSON(parsedData).then(() => {
         canvas.clipPath = undefined as any;
         let currentState = "";
         try {
           currentState = JSON.stringify(
-            canvas.toJSON(JSON_KEYS),
+            canvas.toObject(JSON_KEYS),
           );
         } catch (error) {
           console.error("Error serializing loaded canvas to JSON:", error);

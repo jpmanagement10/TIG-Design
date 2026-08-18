@@ -19,7 +19,7 @@ const app = new Hono()
         workspaceId: z.string().optional(),
         projectId: z.string().optional(),
         categoryId: z.string().optional(),
-        wizardAnswersJson: z.record(z.any()).optional(),
+        wizardAnswersJson: z.record(z.string(), z.any()).optional(),
       })
     ),
     async (c) => {
@@ -58,7 +58,7 @@ const app = new Hono()
       "json",
       z.object({
         agentRole: z.enum(["BUSINESS_ANALYST", "BRAND_STRATEGIST", "UX_PLANNER", "COPYWRITER", "UI_DESIGNER", "CODE_GENERATOR"]),
-        inputContext: z.record(z.any()),
+        inputContext: z.record(z.string(), z.any()),
         workspaceId: z.string().optional(),
         projectId: z.string().optional(),
       })

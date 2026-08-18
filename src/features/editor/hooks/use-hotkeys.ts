@@ -1,8 +1,8 @@
-import { fabric } from "fabric";
+import { ActiveSelection, Canvas } from "fabric";
 import { useEvent } from "react-use";
 
 interface UseHotkeysProps {
-  canvas: fabric.Canvas | null;
+  canvas: Canvas | null;
   undo: () => void;
   redo: () => void;
   save: (skip?: boolean) => void;
@@ -65,7 +65,7 @@ export const useHotkeys = ({
         .filter((object) => object.selectable);
 
       canvas?.setActiveObject(
-        new fabric.ActiveSelection(allObjects, { canvas })
+        new ActiveSelection(allObjects, { canvas })
       );
       canvas?.renderAll();
     }

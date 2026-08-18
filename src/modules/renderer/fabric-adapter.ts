@@ -1,9 +1,10 @@
-import { fabric } from "fabric";
+import { Canvas, FabricImage, FabricObject, FabricText, Point, Rect, Textbox } from "fabric";
+
 import { IRendererAdapter } from "@/core/contracts";
 import { DesignJSON, Entity } from "@/core/domain/types";
 
-if (fabric && (fabric as any).Text && (fabric as any).Text.prototype) {
-  (fabric as any).Text.prototype._setTextStyles = function (ctx: any, charStyle: any, forMeasuring: any) {
+if (FabricText && FabricText.prototype) {
+  (FabricText.prototype as any)._setTextStyles = function (ctx: any, charStyle: any, forMeasuring: any) {
     ctx.textBaseline = "alphabetic";
     if (this.path) {
       switch (this.pathAlign) {
@@ -28,16 +29,16 @@ if (fabric && (fabric as any).Text && (fabric as any).Text.prototype) {
  */
 export class FabricRendererAdapter implements IRendererAdapter {
   public readonly adapterName = "FabricJS Renderer Adapter";
-  private canvasInstance: fabric.Canvas | null = null;
+  private canvasInstance: Canvas | null = null;
 
   /**
    * Initialize adapter with target HTML canvas element or pre-existing fabric Canvas instance.
    */
-  public async initialize(canvasElement: HTMLCanvasElement | fabric.Canvas): Promise<void> {
-    if (canvasElement instanceof fabric.Canvas) {
+  public async initialize(canvasElement: HTMLCanvasElement | Canvas): Promise<void> {
+    if (canvasElement instanceof Canvas) {
       this.canvasInstance = canvasElement;
     } else {
-      this.canvasInstance = new fabric.Canvas(canvasElement);
+      this.canvasInstance = new Canvas(canvasElement);
     }
   }
 
@@ -61,11 +62,11 @@ export class FabricRendererAdapter implements IRendererAdapter {
 
     // Convert entities pool to active Fabric shapes
     for (const entity of Object.values(design.entities)) {
-      let shape: fabric.Object | null = null;
+      let shape: FabricObject | null = null;
 
       if (entity.type === "TEXT") {
         const textContent = entity.components.content?.textContent || "";
-        shape = new fabric.Textbox(textContent, {
+        shape = new Textbox(textContent, {
           id: entity.id,
           fill: entity.components.style?.fillColorToken || "#000000",
           fontFamily: entity.components.style?.typographyToken || "Inter",
@@ -74,21 +75,12 @@ export class FabricRendererAdapter implements IRendererAdapter {
       } else if (entity.type === "IMAGE") {
         const src = entity.components.content?.imageUrl;
         if (src) {
-          await new Promise<void>((resolve) => {
-            fabric.Image.fromURL(
-              src,
-              (img) => {
-                img.set({ id: entity.id } as any);
-                this.canvasInstance?.add(img);
-                resolve();
-              },
-              { crossOrigin: "anonymous" }
-            );
-          });
+          const img = await FabricImage.fromURL(src, { crossOrigin: "anonymous" }, { id: entity.id } as any);
+          this.canvasInstance?.add(img);
         }
       } else {
         // Fallback container or background wrapper (Rect)
-        shape = new fabric.Rect({
+        shape = new Rect({
           id: entity.id,
           width: parseInt(entity.components.layout?.sizingWidth || "100"),
           height: parseInt(entity.components.layout?.sizingHeight || "100"),
@@ -139,7 +131,7 @@ export class FabricRendererAdapter implements IRendererAdapter {
     if (!this.canvasInstance) return;
 
     this.canvasInstance.setZoom(zoom);
-    this.canvasInstance.absolutePan(new fabric.Point(panX, panY));
+    this.canvasInstance.absolutePan(new Point(panX, panY));
     this.canvasInstance.renderAll();
   }
 

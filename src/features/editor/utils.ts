@@ -1,5 +1,5 @@
 import { uuid } from "uuidv4";
-import { fabric } from "fabric";
+import { filters } from "fabric";
 import type { RGBColor } from "react-color";
 
 export function transformText(objects: any) {
@@ -43,94 +43,94 @@ export const createFilter = (value: string) => {
 
   switch (value) {
     case "greyscale":
-      effect = new fabric.Image.filters.Grayscale();
+      effect = new filters.Grayscale();
       break;
     case "polaroid":
       // @ts-ignore
-      effect = new fabric.Image.filters.Polaroid();
+      effect = new filters.Polaroid();
       break;
     case "sepia":
-      effect = new fabric.Image.filters.Sepia();
+      effect = new filters.Sepia();
       break;
     case "kodachrome":
       // @ts-ignore
-      effect = new fabric.Image.filters.Kodachrome();
+      effect = new filters.Kodachrome();
       break;
     case "contrast":
-      effect = new fabric.Image.filters.Contrast({ contrast: 0.3 });
+      effect = new filters.Contrast({ contrast: 0.3 });
       break;
     case "brightness":
-      effect = new fabric.Image.filters.Brightness({ brightness: 0.8 });
+      effect = new filters.Brightness({ brightness: 0.8 });
       break;
     case "brownie":
       // @ts-ignore
-      effect = new fabric.Image.filters.Brownie();
+      effect = new filters.Brownie();
       break;
     case "vintage":
       // @ts-ignore
-      effect = new fabric.Image.filters.Vintage();
+      effect = new filters.Vintage();
       break;
     case "technicolor":
       // @ts-ignore
-      effect = new fabric.Image.filters.Technicolor();
+      effect = new filters.Technicolor();
       break;
     case "pixelate":
-      effect = new fabric.Image.filters.Pixelate();
+      effect = new filters.Pixelate();
       break;
     case "invert":
-      effect = new fabric.Image.filters.Invert();
+      effect = new filters.Invert();
       break;
     case "blur":
-      effect = new fabric.Image.filters.Blur();
+      effect = new filters.Blur();
       break;
     case "sharpen":
-      effect = new fabric.Image.filters.Convolute({
+      effect = new filters.Convolute({
         matrix: [0, -1, 0, -1, 5, -1, 0, -1, 0],
       });
       break;
     case "emboss":
-      effect = new fabric.Image.filters.Convolute({
+      effect = new filters.Convolute({
         matrix: [1, 1, 1, 1, 0.7, -1, -1, -1, -1],
       });
       break;
     case "removecolor":
       // @ts-ignore
-      effect = new fabric.Image.filters.RemoveColor({
+      effect = new filters.RemoveColor({
         threshold: 0.2,
         distance: 0.5
       });
       break;
     case "blacknwhite":
       // @ts-ignore
-      effect = new fabric.Image.filters.BlackWhite();
+      effect = new filters.BlackWhite();
       break;
     case "vibrance":
       // @ts-ignore
-      effect = new fabric.Image.filters.Vibrance({ 
+      effect = new filters.Vibrance({ 
         vibrance: 1,
       });
       break;
     case "blendcolor":
-      effect = new fabric.Image.filters.BlendColor({ 
+      effect = new filters.BlendColor({ 
         color: "#00ff00",
         mode: "multiply",
       });
       break;
     case "huerotate":
-      effect = new fabric.Image.filters.HueRotation({ 
+      effect = new filters.HueRotation({ 
         rotation: 0.5,
       });
       break;
     case "resize":
-      effect = new fabric.Image.filters.Resize();
+      effect = new filters.Resize();
       break;
     case "gamma":
       // @ts-ignore
-      effect = new fabric.Image.filters.Gamma({
+      effect = new filters.Gamma({
         gamma: [1, 0.5, 2.1]
       });
     case "saturation":
-      effect = new fabric.Image.filters.Saturation({
+      effect = new filters.Saturation({
         saturation: 0.7,
       });
       break;
